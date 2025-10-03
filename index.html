@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Improbidade Administrativa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .correct {
+            background-color: #10B981 !important; /* green-500 */
+            color: white !important;
+            border-color: #059669 !important; /* green-600 */
+        }
+        .incorrect {
+            background-color: #EF4444 !important; /* red-500 */
+            color: white !important;
+            border-color: #DC2626 !important; /* red-600 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="bg-white w-full max-w-3xl rounded-2xl shadow-xl p-6 md:p-10">
+        <div id="quiz-header" class="mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Quiz de Improbidade</h1>
+                <div id="progress" class="font-semibold text-slate-600 bg-slate-200 px-4 py-2 rounded-lg">
+                    Pergunta <span id="current-question">1</span> de <span id="total-questions">50</span>
+                </div>
+            </div>
+             <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full" style="width: 2%"></div>
+            </div>
+        </div>
+
+        <div id="question-area">
+            <p id="question-text" class="text-slate-700 text-lg mb-6 leading-relaxed"></p>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- As opções serão inseridas aqui pelo JavaScript -->
+            </div>
+        </div>
+
+        <div id="justification-area" class="hidden mt-8 p-6 bg-slate-50 border-l-4 border-indigo-500 rounded-r-lg">
+            <h3 class="text-xl font-bold text-slate-800 mb-4">Justificativa</h3>
+            <div id="justification-content">
+                <p class="mb-2"><strong class="font-semibold text-slate-700">Página no PDF:</strong> <span id="just-page"></span></p>
+                <p class="mb-2"><strong class="font-semibold text-slate-700">Fundamento Legal:</strong> <span id="just-legal-basis"></span></p>
+                <div class="mb-4">
+                    <strong class="font-semibold text-slate-700">Transcrição do Artigo:</strong>
+                    <blockquote id="just-article-text" class="mt-2 p-3 bg-slate-200 text-slate-600 rounded-md text-sm italic border-l-4 border-slate-400"></blockquote>
+                </div>
+                <div>
+                    <strong class="font-semibold text-slate-700">Explicação:</strong>
+                    <p id="just-explanation" class="mt-2 text-slate-600 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="final-score-area" class="hidden text-center py-10">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">Quiz Finalizado!</h2>
+            <p class="text-lg text-slate-600 mb-6">Sua pontuação final foi:</p>
+            <div class="text-5xl font-bold text-indigo-600 mb-8">
+                <span id="final-score">0</span> / <span id="total-final">50</span>
+            </div>
+            <button id="restart-btn" class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition-colors">
+                Recomeçar Quiz
+            </button>
+        </div>
+
+        <div class="mt-8 text-center">
+            <button id="next-btn" class="hidden bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition-colors">
+                Próxima Pergunta
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Bloco 1
+            {
+                question: "1. Júlia, recém-aprovada no concurso para Analista Judiciário, ao estudar a Lei nº 8.429/92, observou que a legislação foi significativamente alterada em 2021. Seu principal objetivo de estudo é compreender o propósito fundamental do sistema de responsabilização por atos de improbidade administrativa. Conforme o Art. 1º da referida lei, o sistema visa tutelar a probidade na organização do Estado e no exercício de suas funções, como forma de assegurar:",
+                options: {
+                    A: "a punição exemplar de agentes públicos, a integridade do patrimônio público e a eficiência administrativa.",
+                    B: "a integridade do patrimônio público e social, e a responsabilização penal dos agentes ímprobos.",
+                    C: "a probidade na organização do Estado, a celeridade processual e a recuperação de ativos desviados.",
+                    D: "a integridade do patrimônio público e social, nos termos da Lei nº 8.429/92.",
+                    E: "a moralidade administrativa, a responsabilização de particulares e a proteção do erário contra atos culposos.",
+                    F: "a eficiência dos serviços públicos, a integridade do patrimônio social e a aplicação de sanções exclusivamente patrimoniais."
+                },
+                correctAnswer: "D",
+                justification: {
+                    page: "2",
+                    legalBasis: "Art. 1º, caput, da Lei nº 8.429/92",
+                    articleText: "O sistema de responsabilização por atos de improbidade administrativa tutelará a probidade na organização do Estado e no exercício de suas funções, como forma de assegurar a integridade do patrimônio público e social, nos termos desta Lei.",
+                    explanation: "O caput do Art. 1º define os dois objetivos centrais do sistema de improbidade: tutelar a probidade (honestidade, moralidade) e assegurar a integridade do patrimônio público e social. A alternativa D é a única que transcreve fielmente o objetivo finalístico da norma."
+                }
+            },
+            {
+                question: "2. Marcos, servidor público municipal, foi responsável pela condução de um processo licitatório. Devido a uma interpretação equivocada de uma nova regulamentação, ele acabou por habilitar uma empresa que não cumpria todos os requisitos técnicos, o que gerou um pequeno atraso na entrega da obra, mas sem prejuízo financeiro comprovado. O Ministério Público, ao analisar o caso, buscou determinar se a conduta de Marcos configuraria improbidade. Para a Lei nº 8.429/92, considera-se dolo a:",
+                options: {
+                    A: "vontade livre do agente, ainda que não consciente do resultado ilícito, bastando a voluntariedade.",
+                    B: "conduta culposa do agente que, por negligência ou imprudência, causa dano ao erário.",
+                    C: "vontade livre e consciente de alcançar o resultado ilícito tipificado nos arts. 9º, 10 e 11 da Lei, não bastando a voluntariedade do agente.",
+                    D: "intenção genérica de agir contra a administração, mesmo que o resultado ilícito não seja alcançado.",
+                    E: "culpa grave do agente, caracterizada por um erro grosseiro e inescusável no exercício de suas funções.",
+                    F: "vontade de praticar o ato, sendo o resultado ilícito uma consequência presumida pela lei."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "3",
+                    legalBasis: "Art. 1º, § 2º, da Lei nº 8.429/92",
+                    articleText: "Considera-se dolo a vontade livre e consciente de alcançar o resultado ilícito tipificado nos arts. 9º, 10 e 11 desta Lei, não bastando a voluntariedade do agente.",
+                    explanation: "A lei, após a reforma de 2021, passou a exigir dolo para todas as modalidades de improbidade e trouxe um conceito estrito. Não basta a vontade de praticar o ato; é necessária a intenção específica de alcançar o resultado ilícito previsto na lei."
+                }
+            },
+            {
+                question: "3. Cláudia, prefeita do município de Bela Vista, tomou uma decisão administrativa complexa referente a um contrato de concessão de serviço público. A decisão foi baseada em pareceres técnicos e jurídicos, mas, posteriormente, uma nova interpretação do Tribunal de Contas considerou a decisão desvantajosa para o município. Uma ação de improbidade foi proposta contra Cláudia. De acordo com a Lei nº 8.429/92, a responsabilidade por ato de improbidade administrativa é afastada quando:",
+                options: {
+                    A: "o ato não gerar enriquecimento ilícito para o agente, mesmo que cause prejuízo ao erário.",
+                    B: "o agente público comprovar que agiu com base em jurisprudência pacificada, mesmo que com fim ilícito.",
+                    C: "o mero exercício da função ou desempenho de competências públicas ocorrer sem comprovação de ato doloso com fim ilícito.",
+                    D: "o ato for praticado por agente político, que responde apenas por crime de responsabilidade.",
+                    E: "o dano ao erário for de pequeno valor, aplicando-se o princípio da insignificância.",
+                    F: "a decisão administrativa for posteriormente revogada pela própria administração."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "3",
+                    legalBasis: "Art. 1º, § 3º, da Lei nº 8.429/92",
+                    articleText: "O mero exercício da função ou desempenho de competências públicas, sem comprovação de ato doloso com fim ilícito, afasta a responsabilidade por ato de improbidade administrativa.",
+                    explanation: "Este dispositivo protege o gestor que atua dentro de suas competências. A responsabilidade por improbidade não decorre de uma decisão que se mostra, a posteriori, desvantajosa, mas sim da comprovação de um ato doloso com finalidade ilícita."
+                }
+            },
+            {
+                question: "4. Um ato de improbidade administrativa foi praticado por um servidor do Ministério da Saúde. Assinale a alternativa que corretamente descreve os sujeitos passivos dos atos de improbidade no âmbito da administração pública.",
+                options: {
+                    A: "Apenas os Poderes Executivo e Judiciário da União, Estados e Municípios.",
+                    B: "Apenas a administração direta e as autarquias, em todas as esferas de governo.",
+                    C: "Os Poderes Executivo, Legislativo e Judiciário, bem como a administração direta e indireta, no âmbito da União, dos Estados, dos Municípios e do Distrito Federal.",
+                    D: "Apenas as empresas públicas e sociedades de economia mista que exerçam atividade econômica.",
+                    E: "Apenas os órgãos da União e dos Estados, excluindo-se os Municípios e o Distrito Federal.",
+                    F: "A administração direta, indireta e as organizações da sociedade civil, em qualquer âmbito."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "4",
+                    legalBasis: "Art. 1º, § 5º, da Lei nº 8.429/92",
+                    articleText: "Os atos de improbidade violam a probidade na organização do Estado e no exercício de suas funções e a integridade do patrimônio público e social dos Poderes Executivo, Legislativo e Judiciário, bem como da administração direta e indireta, no âmbito da União, dos Estados, dos Municípios e do Distrito Federal.",
+                    explanation: "O dispositivo legal é claro e abrangente ao definir quem pode ser vítima (sujeito passivo) de um ato de improbidade, estendendo a proteção a toda a estrutura estatal."
+                }
+            },
+            {
+                question: "5. A 'Associação Cuidar Bem', uma entidade privada sem fins lucrativos, recebeu uma subvenção da Prefeitura. O diretor da associação, Sr. Alberto, dolosamente desviou parte desses recursos. Estão sujeitos às sanções da lei os atos de improbidade praticados contra o patrimônio de:",
+                options: {
+                    A: "qualquer entidade privada, independentemente de sua relação com o poder público.",
+                    B: "entidade privada que receba subvenção, benefício ou incentivo, fiscal ou creditício, de entes públicos ou governamentais.",
+                    C: "entidade privada apenas se mais de 50% de sua receita anual for proveniente de recursos públicos.",
+                    D: "entidade privada que preste serviços públicos, mesmo que não receba recursos do erário.",
+                    E: "entidade privada que participe de licitações, mesmo que não seja contratada.",
+                    F: "apenas entidades privadas que integrem a administração indireta, como empresas públicas."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "5",
+                    legalBasis: "Art. 1º, § 6º, da Lei nº 8.429/92",
+                    articleText: "Estão sujeitos às sanções desta Lei os atos de improbidade praticados contra o patrimônio de entidade privada que receba subvenção, benefício ou incentivo, fiscal ou creditício, de entes públicos ou governamentais...",
+                    explanation: "A lei estende sua proteção a entidades privadas que, por receberem recursos públicos (na forma de subvenção, benefício ou incentivo), têm o dever de zelar por esse patrimônio."
+                }
+            },
+            {
+                question: "6. A 'Fundação Progresso', entidade privada, foi criada com 30% de recursos do governo estadual. Um gestor causou um prejuízo de R$ 200.000,00 à entidade. A sanção patrimonial, nesse caso, será:",
+                options: {
+                    A: "integral, abrangendo todo o prejuízo de R$ 200.000,00.",
+                    B: "limitada à repercussão do ilícito sobre a contribuição dos cofres públicos.",
+                    C: "afastada, pois a entidade não integra a administração indireta.",
+                    D: "limitada a 50% do valor do prejuízo.",
+                    E: "aplicável apenas se o erário concorrer com mais de 50% da receita atual.",
+                    F: "substituída por sanções de natureza não patrimonial."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "5",
+                    legalBasis: "Art. 1º, § 7º, da Lei nº 8.429/92",
+                    articleText: "...estão sujeitos às sanções desta Lei os atos de improbidade praticados contra o patrimônio de entidade privada para cuja criação ou custeio o erário haja concorrido ou concorra [...], limitado o ressarcimento de prejuízos, nesse caso, à repercussão do ilícito sobre a contribuição dos cofres públicos.",
+                    explanation: "A reforma de 2021 eliminou os percentuais. Agora, sempre que o erário concorrer para a criação ou custeio, a responsabilidade patrimonial (ressarcimento) existe, mas é limitada à repercussão do ato ilícito sobre a parcela de recursos públicos."
+                }
+            },
+            {
+                question: "7. Carlos foi convocado para atuar como mesário nas eleições. Durante sua atuação, que é transitória e não remunerada, ele dolosamente se aproveitou de sua função para obter vantagem patrimonial indevida. Conforme o Art. 2º da lei, considera-se agente público:",
+                options: {
+                    A: "apenas o servidor público efetivo e o detentor de mandato eletivo.",
+                    B: "somente aquele que exerce função remunerada.",
+                    C: "o agente político, o servidor público e todo aquele que exerce, ainda que transitoriamente ou sem remuneração, mandato, cargo, emprego ou função nas entidades públicas.",
+                    D: "apenas os nomeados para cargos em comissão.",
+                    E: "todo aquele que exerce função pública, exceto os que atuam de forma transitória.",
+                    F: "apenas os servidores públicos concursados."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "9",
+                    legalBasis: "Art. 2º da Lei nº 8.429/92",
+                    articleText: "Para os efeitos desta Lei, consideram-se agente público o agente político, o servidor público e todo aquele que exerce, ainda que transitoriamente ou sem remuneração, por eleição, nomeação, designação, contratação ou qualquer outra forma de investidura ou vínculo, mandato, cargo, emprego ou função nas entidades referidas no art. 1º desta Lei.",
+                    explanation: "O conceito de agente público para a LIA é extremamente amplo, abrangendo qualquer pessoa que exerça uma função pública, independentemente da natureza do vínculo, da transitoriedade da função ou da ausência de remuneração. Carlos, como mesário, enquadra-se perfeitamente."
+                }
+            },
+            {
+                question: "8. A organização social 'Saúde para Todos' celebrou um contrato de gestão com um Município. O diretor da organização, um particular, praticou atos dolosos com os recursos públicos repassados. De acordo com a lei, sujeita-se às sanções o particular que:",
+                options: {
+                    A: "apenas se beneficiar indiretamente de um ato de improbidade.",
+                    B: "prestar qualquer serviço à administração pública, mesmo sem contrato formal.",
+                    C: "celebrar com a administração pública convênio, contrato de repasse, contrato de gestão, termo de parceria, termo de cooperação ou ajuste administrativo equivalente.",
+                    D: "for sócio minoritário de empresa que contrata com o poder público.",
+                    E: "receber recursos públicos apenas por meio de doações de empresas estatais.",
+                    F: "atuar como consultor para a administração pública, sem celebrar contrato formal."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "10",
+                    legalBasis: "Art. 2º, parágrafo único, da Lei nº 8.429/92",
+                    articleText: "No que se refere a recursos de origem pública, sujeita-se às sanções previstas nesta Lei o particular, pessoa física ou jurídica, que celebra com a administração pública convênio, contrato de repasse, contrato de gestão, termo de parceria, termo de cooperação ou ajuste administrativo equivalente.",
+                    explanation: "O dispositivo legal lista os instrumentos que submetem o particular gestor de recursos públicos à LIA. A organização social, ao celebrar um contrato de gestão, passa a ser sujeito ativo de ato de improbidade no que tange aos recursos públicos que administra."
+                }
+            },
+            {
+                question: "9. Leonardo, um empresário, sabendo da intenção de um fiscal de paralisar indevidamente a construção de seu concorrente, ofereceu uma recompensa ao fiscal para que ele efetivamente praticasse o ato. Leonardo não é agente público. Nos termos do Art. 3º da lei, as disposições são aplicáveis àquele que, mesmo não sendo agente público:",
+                options: {
+                    A: "apenas se beneficie diretamente do ato, mesmo sem ter concorrido para sua prática.",
+                    B: "induza ou concorra dolosamente para a prática do ato de improbidade.",
+                    C: "tenha conhecimento do ato de improbidade e não o denuncie.",
+                    D: "seja parente até o terceiro grau do agente público que praticou o ato.",
+                    E: "pratique isoladamente um ato que cause prejuízo ao erário.",
+                    F: "concorra culposamente para a prática do ato de improbidade."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "10",
+                    legalBasis: "Art. 3º da Lei nº 8.429/92",
+                    articleText: "As disposições desta Lei são aplicáveis, no que couber, àquele que, mesmo não sendo agente público, induza ou concorra dolosamente para a prática do ato de improbidade.",
+                    explanation: "Um particular pode ser responsabilizado por improbidade, mas não de forma isolada. É necessário que ele atue em conjunto com um agente público, seja induzindo (incentivando) ou concorrendo (participando) para o ato, e sempre com dolo."
+                }
+            },
+            {
+                question: "10. A empresa 'Construtora Alfa Ltda.' foi condenada por improbidade. O MP busca responsabilizar também os sócios. Pedro, um dos sócios, detém 5% das cotas e não participou da decisão ilícita. Os sócios, cotistas, diretores e colaboradores:",
+                options: {
+                    A: "respondem solidariamente pelo ato, independentemente de participação.",
+                    B: "não respondem pelo ato de improbidade que venha a ser imputado à pessoa jurídica, salvo se, comprovadamente, houver participação e benefícios diretos.",
+                    C: "respondem pelo ato apenas se forem sócios majoritários.",
+                    D: "respondem apenas na esfera cível, mas não pela LIA.",
+                    E: "são automaticamente considerados partícipes do ato.",
+                    F: "respondem pelo ato, mas apenas até o limite do capital social."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "12",
+                    legalBasis: "Art. 3º, § 1º, da Lei nº 8.429/92",
+                    articleText: "Os sócios, os cotistas, os diretores e os colaboradores de pessoa jurídica de direito privado não respondem pelo ato de improbidade que venha a ser imputado à pessoa jurídica, salvo se, comprovadamente, houver participação e benefícios diretos, caso em que responderão nos limites da sua participação.",
+                    explanation: "A regra geral é a não responsabilização pessoal dos sócios e diretores. A exceção exige a comprovação de dois requisitos cumulativos: participação no ato e obtenção de benefícios diretos. No caso de Pedro, como ele não participou, não pode ser responsabilizado."
+                }
+            },
+            {
+                question: "11. Uma empreiteira foi sancionada pela Lei Anticorrupção (Lei nº 12.846/13) por pagar propina. O MP também ajuizou ação de improbidade pelos mesmos fatos. Conforme o Art. 3º, § 2º, da Lei nº 8.429/92:",
+                options: {
+                    A: "as sanções da LIA se aplicarão cumulativamente com as da Lei Anticorrupção.",
+                    B: "as sanções da LIA não se aplicarão à pessoa jurídica, caso o ato seja também sancionado como ato lesivo à administração pública pela Lei nº 12.846/13.",
+                    C: "a pessoa jurídica responderá apenas pela LIA, que é mais específica.",
+                    D: "a pessoa jurídica poderá escolher por qual lei prefere ser sancionada.",
+                    E: "as sanções da LIA se aplicarão com redução de 50%.",
+                    F: "as sanções da Lei Anticorrupção só se aplicam se a pessoa física for absolvida."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "13",
+                    legalBasis: "Art. 3º, § 2º, da Lei nº 8.429/92",
+                    articleText: "As sanções desta Lei não se aplicarão à pessoa jurídica, caso o ato de improbidade administrativa seja também sancionado como ato lesivo à administração pública de que trata a Lei nº 12.846, de 1º de agosto de 2013.",
+                    explanation: "Este dispositivo visa evitar o bis in idem (dupla punição pelo mesmo fato) para a pessoa jurídica. Se a conduta se enquadra em ambas as leis e já foi sancionada pela Lei Anticorrupção, as sanções da LIA não serão aplicadas à pessoa jurídica."
+                }
+            },
+            {
+                question: "12. Beatriz, chefe de departamento, tomou conhecimento de fatos que indiciavam a prática de improbidade por um servidor sob sua chefia. De acordo com o Art. 7º da lei, se houver indícios de ato de improbidade, a autoridade que conhecer dos fatos deverá:",
+                options: {
+                    A: "instaurar imediatamente um processo administrativo disciplinar.",
+                    B: "representar ao Ministério Público competente, para as providências necessárias.",
+                    C: "determinar de ofício a indisponibilidade dos bens do servidor.",
+                    D: "comunicar os fatos à Polícia Federal.",
+                    E: "representar diretamente ao juiz competente.",
+                    F: "aplicar uma sanção de advertência e arquivar o caso."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "14",
+                    legalBasis: "Art. 7º da Lei nº 8.429/92",
+                    articleText: "Se houver indícios de ato de improbidade, a autoridade que conhecer dos fatos representará ao Ministério Público competente, para as providências necessárias.",
+                    explanation: "A lei estabelece um dever funcional para a autoridade. A providência correta é a comunicação formal (representação) ao Ministério Público, que é o órgão com atribuição para investigar e propor a ação judicial."
+                }
+            },
+            {
+                question: "13. Ricardo, agente público, praticou ato de improbidade, sendo condenado. Após o trânsito em julgado, mas antes do cumprimento da sentença, Ricardo faleceu, deixando uma herança. O sucessor ou o herdeiro:",
+                options: {
+                    A: "está isento de qualquer responsabilidade.",
+                    B: "está sujeito a todas as cominações da lei, incluindo multa e suspensão de direitos.",
+                    C: "está sujeito apenas à obrigação de reparar o dano até o limite do valor da herança.",
+                    D: "responde integralmente pela dívida, mesmo que ultrapasse o valor da herança.",
+                    E: "responde apenas pela reparação do dano, mas somente se for por enriquecimento ilícito.",
+                    F: "responde pela reparação do dano e pela multa civil, até o limite da herança."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "15",
+                    legalBasis: "Art. 8º da Lei nº 8.429/92",
+                    articleText: "O sucessor ou o herdeiro daquele que causar dano ao erário ou que se enriquecer ilicitamente estão sujeitos apenas à obrigação de repará-lo até o limite do valor da herança ou do patrimônio transferido.",
+                    explanation: "A responsabilidade dos herdeiros é exclusivamente patrimonial (reparar o dano) e limitada ao montante do que receberam de herança. Não respondem por multas ou outras sanções de caráter pessoal."
+                }
+            },
+            {
+                question: "14. A empresa 'Engenharia S.A.' foi condenada por improbidade. Meses depois, passou por um processo de fusão com a 'Construções S.A.'. Nas hipóteses de fusão e de incorporação, a responsabilidade da sucessora será:",
+                options: {
+                    A: "integral, abrangendo todas as sanções.",
+                    B: "restrita à obrigação de reparação integral do dano causado, até o limite do patrimônio transferido, não lhe sendo aplicáveis as demais sanções, exceto em caso de fraude.",
+                    C: "afastada, pois a nova pessoa jurídica não pode ser responsabilizada.",
+                    D: "limitada a 50% do valor do dano.",
+                    E: "restrita à reparação do dano, mas apenas se a fusão ocorrer após o trânsito em julgado.",
+                    F: "integral, mas apenas se for comprovado que a sucessora tinha conhecimento do ilícito."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "18",
+                    legalBasis: "Art. 8º-A, parágrafo único, da Lei nº 8.429/92",
+                    articleText: "Nas hipóteses de fusão e de incorporação, a responsabilidade da sucessora será restrita à obrigação de reparação integral do dano causado, até o limite do patrimônio transferido, não lhe sendo aplicáveis as demais sanções previstas nesta Lei decorrentes de atos e de fatos ocorridos antes da data da fusão ou da incorporação, exceto no caso de simulação ou de evidente intuito de fraude, devidamente comprovados.",
+                    explanation: "A lei protege a empresa sucessora de boa-fé, limitando sua responsabilidade a reparar o dano patrimonial e excluindo sanções como multa e proibição de contratar. A responsabilidade integral só ocorre se a operação for fraudulenta."
+                }
+            },
+            {
+                question: "15. Dirigentes de um partido político foram acusados de desviar recursos do fundo partidário. A defesa alegou que a responsabilização deveria ocorrer exclusivamente nos termos da Lei dos Partidos Políticos. Conforme o Art. 23-C da lei e a interpretação do STF:",
+                options: {
+                    A: "os atos são regidos exclusivamente pela Lei nº 9.096/95.",
+                    B: "a responsabilização se dará nos termos da Lei nº 9.096/95, sem prejuízo da incidência da Lei de Improbidade Administrativa.",
+                    C: "a LIA só se aplica se o ato for praticado durante o período eleitoral.",
+                    D: "os dirigentes partidários possuem imunidade em relação à LIA.",
+                    E: "a aplicação da LIA depende de autorização prévia da Justiça Eleitoral.",
+                    F: "a responsabilização será apenas na esfera eleitoral."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "7",
+                    legalBasis: "Art. 23-C da Lei nº 8.429/92 e ADI 7236 (STF)",
+                    articleText: "O STF conferiu interpretação conforme para estabelecer que a responsabilização nos termos da Lei nº 9.096/95 ocorre 'sem prejuízo da incidência da Lei de Improbidade Administrativa'.",
+                    explanation: "Embora o texto literal do Art. 23-C pudesse sugerir uma exclusividade da Lei dos Partidos Políticos, o STF decidiu que as duas leis se aplicam de forma concomitante, não havendo imunidade dos dirigentes partidários à LIA."
+                }
+            },
+             // Bloco 2.1
+            {
+                question: "16. Sérgio, fiscal sanitário, em razão de sua função, passou a exigir uma 'gratificação' mensal de R$ 1.000,00 de donos de restaurantes para não autuá-los. A conduta de Sérgio constitui ato de improbidade que importa em enriquecimento ilícito, notadamente:",
+                options: {
+                    A: "utilizar, em obra ou serviço particular, o trabalho de servidores públicos.",
+                    B: "receber, para si ou para outrem, dinheiro, a título de comissão, percentagem, gratificação ou presente de quem tenha interesse que possa ser atingido por sua ação ou omissão.",
+                    C: "frustrar a licitude de processo licitatório.",
+                    D: "negar publicidade aos atos oficiais.",
+                    E: "permitir que terceiro se enriqueça ilicitamente, sem obter vantagem para si.",
+                    F: "adquirir bens cujo valor seja desproporcional à sua renda, mesmo que de origem lícita."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "20",
+                    legalBasis: "Art. 9º, I, da Lei nº 8.429/92",
+                    articleText: "Constitui ato de improbidade administrativa importando em enriquecimento ilícito auferir, mediante a prática de ato doloso, qualquer tipo de vantagem patrimonial indevida em razão do exercício de cargo [...] e notadamente: I - receber, para si ou para outrem, dinheiro [...] a título de [...] gratificação [...] de quem tenha interesse [...] que possa ser atingido [...] por ação ou omissão decorrente das atribuições do agente público.",
+                    explanation: "A conduta de Sérgio amolda-se perfeitamente à descrição do inciso I do Art. 9º, pois ele, em razão de sua função, recebeu dinheiro (gratificação) de pessoas que tinham interesse direto em sua omissão (não autuar)."
+                }
+            },
+            {
+                question: "17. Amanda, servidora do setor de compras, dolosamente facilitou a aquisição de computadores por um preço 30% superior ao de mercado, recebendo para isso uma vantagem econômica da empresa vendedora. Tal conduta configura ato de improbidade que importa em enriquecimento ilícito, especificamente a de:",
+                options: {
+                    A: "perceber vantagem econômica para facilitar a alienação de bem público por preço inferior ao de mercado.",
+                    B: "agir ilicitamente na arrecadação de tributo.",
+                    C: "perceber vantagem econômica para facilitar a aquisição de bem por preço superior ao valor de mercado.",
+                    D: "ordenar a realização de despesas não autorizadas em lei.",
+                    E: "utilizar em proveito próprio bens integrantes do acervo patrimonial da entidade.",
+                    F: "frustrar o caráter concorrencial de procedimento licitatório com vistas à obtenção de benefício próprio."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "20",
+                    legalBasis: "Art. 9º, II, da Lei nº 8.429/92",
+                    articleText: "[...] perceber vantagem econômica, direta ou indireta, para facilitar a aquisição [...] de bem móvel [...] por preço superior ao valor de mercado.",
+                    explanation: "A conduta de Amanda envolve os dois elementos centrais do tipo: o recebimento de vantagem econômica e a facilitação para que a administração pague um sobrepreço na aquisição de um bem."
+                }
+            },
+            {
+                question: "18. Fernando, gestor do patrimônio, recebeu vantagem econômica para facilitar a venda de um terreno público a uma construtora por valor significativamente inferior ao de mercado. A conduta de Fernando caracteriza ato de improbidade que importa em enriquecimento ilícito, consistente em:",
+                options: {
+                    A: "permitir a alienação de bem por preço inferior ao de mercado, sem auferir vantagem.",
+                    B: "perceber vantagem econômica para facilitar a alienação de bem público por preço inferior ao valor de mercado.",
+                    C: "doar bem público sem observância das formalidades legais.",
+                    D: "incorporar ao seu patrimônio bens integrantes do acervo patrimonial público.",
+                    E: "frustrar a licitude de processo seletivo para celebração de parcerias.",
+                    F: "agir para a configuração de ilícito na fiscalização de contratos."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "20",
+                    legalBasis: "Art. 9º, III, da Lei nº 8.429/92",
+                    articleText: "[...] perceber vantagem econômica, direta ou indireta, para facilitar a alienação [...] de bem público [...] por preço inferior ao valor de mercado.",
+                    explanation: "O ato de Fernando é o exato oposto do descrito no inciso II. Aqui, ele recebe vantagem para que o poder público venda (aliene) um bem por preço abaixo do mercado, causando prejuízo ao erário e gerando enriquecimento ilícito para si."
+                }
+            },
+            {
+                question: "19. O Secretário de Obras, Sr. Otávio, utilizou um caminhão e três servidores da prefeitura para realizar uma reforma em sua casa de campo particular. Este ato é tipificado no Art. 9º da Lei nº 8.429/92 como:",
+                options: {
+                    A: "ato de improbidade que causa lesão ao erário, apenas.",
+                    B: "ato de improbidade que atenta contra os princípios da administração pública.",
+                    C: "ato de improbidade que importa em enriquecimento ilícito, por utilizar, em obra ou serviço particular, bem móvel e o trabalho de servidores.",
+                    D: "mera irregularidade administrativa, passível apenas de sanção disciplinar.",
+                    E: "crime de peculato, não se enquadrando na Lei de Improbidade.",
+                    F: "ato de improbidade que causa lesão ao erário, por permitir que terceiro utilize bens públicos."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "21",
+                    legalBasis: "Art. 9º, IV, da Lei nº 8.429/92",
+                    articleText: "[...] utilizar, em obra ou serviço particular, qualquer bem móvel [...] bem como o trabalho de servidores [...] contratados por essas entidades.",
+                    explanation: "O enriquecimento ilícito, neste caso, não se dá pelo recebimento de dinheiro, mas pelo uso de recursos públicos (caminhão e mão de obra de servidores) em benefício próprio, o que representa uma vantagem patrimonial indevida."
+                }
+            },
+            {
+                question: "20. Um policial, lotado em uma delegacia de costumes, recebeu uma quantia em dinheiro para tolerar a prática de jogos de azar em um estabelecimento comercial. Tal conduta constitui ato de improbidade que importa em enriquecimento ilícito, notadamente a de:",
+                options: {
+                    A: "receber vantagem econômica para omitir ato de ofício.",
+                    B: "receber vantagem econômica para tolerar a exploração ou a prática de jogos de azar.",
+                    C: "agir ilicitamente na conservação do patrimônio público.",
+                    D: "descumprir normas relativas à celebração de parcerias.",
+                    E: "revelar fato de que tem ciência em razão das atribuições e que deva permanecer em segredo.",
+                    F: "praticar ato de publicidade que promova enaltecimento do agente público."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "21",
+                    legalBasis: "Art. 9º, V, da Lei nº 8.429/92",
+                    articleText: "[...] receber vantagem econômica de qualquer natureza, direta ou indireta, para tolerar a exploração ou a prática de jogos de azar [...] ou de qualquer outra atividade ilícita.",
+                    explanation: "A lei tipifica de forma específica o recebimento de vantagem para ser conivente com certas atividades ilícitas, incluindo expressamente os jogos de azar. A conduta do policial se enquadra diretamente neste inciso."
+                }
+            },
+             // Bloco 2.1 (continuação)
+            {
+                question: "21. Joaquim, engenheiro de uma estatal, recebeu R$ 50.000,00 da construtora para emitir um laudo com declarações falsas sobre a qualidade do material utilizado em uma obra pública. A conduta dolosa de Joaquim se enquadra em qual tipo de ato de improbidade que importa em enriquecimento ilícito?",
+                options: {
+                    A: "Receber vantagem econômica para fazer declaração falsa sobre qualquer dado técnico que envolva obras públicas.",
+                    B: "Perceber vantagem econômica para intermediar a liberação de verba pública.",
+                    C: "Aceitar emprego ou exercer atividade de consultoria para pessoa que tenha interesse suscetível de ser atingido por sua ação.",
+                    D: "Incorporar ao seu patrimônio verbas integrantes do acervo patrimonial da entidade.",
+                    E: "Usar, em proveito próprio, valores integrantes do acervo patrimonial da entidade.",
+                    F: "Adquirir bens de valor desproporcional à sua renda, sem comprovar a origem lícita."
+                },
+                correctAnswer: "A",
+                justification: {
+                    page: "21",
+                    legalBasis: "Art. 9º, VI, da Lei nº 8.429/92",
+                    articleText: "[...] receber vantagem econômica de qualquer natureza, direta ou indireta, para fazer declaração falsa sobre qualquer dado técnico que envolva obras públicas [...]",
+                    explanation: "A conduta de Joaquim corresponde exatamente ao tipo penal administrativo descrito: ele recebeu dinheiro (vantagem econômica) para mentir (fazer declaração falsa) sobre um aspecto técnico de uma obra pública."
+                }
+            },
+            {
+                question: "22. Roberto, servidor público com renda de R$ 8.000,00, adquiriu patrimônio incompatível com sua renda e não conseguiu demonstrar a origem lícita. Conforme o Art. 9º, VII, constitui ato de improbidade que importa enriquecimento ilícito adquirir bens cujo valor seja:",
+                options: {
+                    A: "superior à sua remuneração anual, independentemente da origem.",
+                    B: "desproporcional à evolução do patrimônio ou à renda do agente público, assegurada a demonstração pelo agente da licitude da origem dessa evolução.",
+                    C: "incompatível com a declaração de imposto de renda, mesmo que a origem seja lícita.",
+                    D: "adquirido por meio de doações de terceiros, ainda que sem conexão com sua função pública.",
+                    E: "investido em aplicações financeiras no exterior sem a devida declaração.",
+                    F: "desproporcional à sua renda, sendo a ilicitude da origem presumida de forma absoluta."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "21",
+                    legalBasis: "Art. 9º, VII, da Lei nº 8.429/92",
+                    articleText: "[...] adquirir, para si ou para outrem, no exercício de cargo [...] e em razão deles, bens [...] cujo valor seja desproporcional à evolução do patrimônio ou à renda do agente público, assegurada a demonstração pelo agente da licitude da origem dessa evolução.",
+                    explanation: "A improbidade por evolução patrimonial desproporcional exige três elementos: aquisição incompatível com a renda, no exercício do cargo e em razão dele, e a não comprovação da origem lícita dos recursos pelo agente."
+                }
+            },
+            {
+                question: "23. Paulo, auditor fiscal, aceitou um cargo de consultor em uma grande empresa de varejo sujeita à sua fiscalização. A Lei nº 8.429/92 tipifica essa conduta como ato de improbidade que importa em enriquecimento ilícito, que consiste em:",
+                options: {
+                    A: "nomear parente para cargo em comissão.",
+                    B: "revelar fato sigiloso de que tem ciência em razão das atribuições.",
+                    C: "aceitar emprego ou exercer atividade de consultoria para pessoa que tenha interesse suscetível de ser atingido ou amparado por ação ou omissão decorrente das atribuições do agente público, durante a atividade.",
+                    D: "deixar de prestar contas quando esteja obrigado a fazê-lo.",
+                    E: "receber vantagem econômica para intermediar a liberação de verba pública.",
+                    F: "frustrar o caráter concorrencial de concurso público."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "22",
+                    legalBasis: "Art. 9º, VIII, da Lei nº 8.429/92",
+                    articleText: "[...] aceitar emprego, comissão ou exercer atividade de consultoria ou assessoramento para pessoa [...] que tenha interesse suscetível de ser atingido ou amparado por ação ou omissão decorrente das atribuições do agente público, durante a atividade.",
+                    explanation: "Este inciso visa coibir o conflito de interesses. Paulo, como auditor fiscal, não poderia prestar serviços a uma empresa que está sob sua esfera de fiscalização, pois isso cria uma situação em que seus interesses privados podem se sobrepor ao seu dever público."
+                }
+            },
+            {
+                question: "24. Um servidor do Tesouro Nacional, dolosamente, percebeu vantagem econômica para acelerar a liberação de uma verba pública legalmente devida a um município. A conduta do servidor é um ato de improbidade que importa em enriquecimento ilícito, caracterizado por:",
+                options: {
+                    A: "receber vantagem econômica para omitir ato de ofício.",
+                    B: "perceber vantagem econômica para intermediar a liberação ou aplicação de verba pública de qualquer natureza.",
+                    C: "realizar operação financeira sem observância das normas legais.",
+                    D: "conceder benefício fiscal sem observância das formalidades legais.",
+                    E: "ordenar despesas não autorizadas em lei.",
+                    F: "liberar verba pública sem a estrita observância das normas pertinentes."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "23",
+                    legalBasis: "Art. 9º, IX, da Lei nº 8.429/92",
+                    articleText: "[...] perceber vantagem econômica para intermediar a liberação ou aplicação de verba pública de qualquer natureza.",
+                    explanation: "A conduta ilícita aqui é a 'venda' de uma facilidade ou a aceleração de um procedimento que deveria ocorrer de forma regular e impessoal. O servidor se enriqueceu ilicitamente ao cobrar por algo que era sua obrigação funcional."
+                }
+            },
+            {
+                question: "25. Mariana, funcionária do almoxarifado de uma universidade federal, dolosamente incorporou ao seu patrimônio pessoal diversos equipamentos de informática da instituição. Nos termos da lei, o ato de Mariana se classifica como:",
+                options: {
+                    A: "ato de improbidade que causa lesão ao erário.",
+                    B: "ato de improbidade que importa em enriquecimento ilícito, por incorporar, por qualquer forma, ao seu patrimônio bens integrantes do acervo patrimonial da entidade.",
+                    C: "ato de improbidade que atenta contra os princípios.",
+                    D: "crime de peculato-apropriação, não sendo alcançado pela LIA.",
+                    E: "mera infração disciplinar, punível com demissão.",
+                    F: "ato de improbidade que causa lesão ao erário, por permitir que terceiro se enriqueça."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "23",
+                    legalBasis: "Art. 9º, XI, da Lei nº 8.429/92",
+                    articleText: "[...] incorporar, por qualquer forma, ao seu patrimônio bens, rendas, verbas ou valores integrantes do acervo patrimonial das entidades mencionadas no art. 1º desta lei.",
+                    explanation: "A conduta de Mariana é a apropriação direta de bens públicos, transferindo-os para seu patrimônio pessoal. É uma das formas mais clássicas de enriquecimento ilícito."
+                }
+            },
+            // Bloco 2.2
+            {
+                question: "26. Qual das condutas abaixo, praticada por um agente público, se enquadra na modalidade de improbidade que causa lesão ao erário (Art. 10)?",
+                options: {
+                    A: "Nomear seu cônjuge para um cargo em comissão.",
+                    B: "Deixar de prestar contas com o intuito de ocultar irregularidades.",
+                    C: "Facilitar ou concorrer, por qualquer forma, para a indevida incorporação ao patrimônio particular, de pessoa física ou jurídica, de bens públicos.",
+                    D: "Receber um presente de valor significativo de um empresário.",
+                    E: "Revelar o teor de uma medida econômica antes de sua divulgação.",
+                    F: "Praticar ato de publicidade para promover seu enaltecimento pessoal."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "24",
+                    legalBasis: "Art. 10, I, da Lei nº 8.429/92",
+                    articleText: "Constitui ato de improbidade administrativa que causa lesão ao erário [...] I - facilitar ou concorrer, por qualquer forma, para a indevida incorporação ao patrimônio particular, de pessoa física ou jurídica, de bens [...] integrantes do acervo patrimonial público.",
+                    explanation: "A conduta da alternativa C é um exemplo clássico de ato que causa prejuízo ao erário, onde o agente, sem necessariamente se enriquecer, atua para que um terceiro se aproprie de um bem público. As outras alternativas descrevem atos de atentado a princípios (A, B, F) ou enriquecimento ilícito (D, E)."
+                }
+            },
+            {
+                question: "27. O prefeito de Nova Esperança, dolosamente, doou um imóvel público para uma associação sem observar as formalidades legais, gerando perda patrimonial para o município. Esse ato configura improbidade que causa lesão ao erário, por:",
+                options: {
+                    A: "permitir ou facilitar a alienação de bem por preço inferior ao de mercado.",
+                    B: "conceder benefício fiscal sem a observância das formalidades legais.",
+                    C: "doar à pessoa física ou jurídica bem do patrimônio público sem observância das formalidades legais e regulamentares aplicáveis.",
+                    D: "realizar operação financeira sem observância das normas legais.",
+                    E: "celebrar contrato de rateio de consórcio público sem prévia dotação orçamentária.",
+                    F: "frustrar a licitude de processo seletivo para celebração de parcerias."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "25",
+                    legalBasis: "Art. 10, III, da Lei nº 8.429/92",
+                    articleText: "[...] doar à pessoa física ou jurídica bem como ao ente despersonalizado [...] bens [...] do patrimônio público [...], sem observância das formalidades legais e regulamentares aplicáveis à espécie.",
+                    explanation: "A doação de bens públicos é permitida, mas deve seguir um rito legal estrito. A conduta do prefeito, ao ignorar essas formalidades de forma dolosa e gerar perda patrimonial, enquadra-se perfeitamente neste tipo."
+                }
+            },
+            {
+                question: "28. Um gestor de frota, sem receber vantagem para si, mas com dolo de beneficiar um amigo, permitiu que a secretaria adquirisse veículos por preço 20% superior ao de mercado, causando perda patrimonial efetiva. Tal conduta é um ato de improbidade que causa lesão ao erário, consistente em:",
+                options: {
+                    A: "perceber vantagem econômica para facilitar a aquisição de bem por preço superior ao de mercado.",
+                    B: "permitir ou facilitar a aquisição, permuta ou locação de bem ou serviço por preço superior ao de mercado.",
+                    C: "frustrar a licitude de processo licitatório, acarretando perda patrimonial efetiva.",
+                    D: "agir ilicitamente na conservação do patrimônio público.",
+                    E: "ordenar ou permitir a realização de despesas não autorizadas em lei.",
+                    F: "liberar verba pública para aplicação irregular."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "25",
+                    legalBasis: "Art. 10, V, da Lei nº 8.429/92",
+                    articleText: "[...] permitir ou facilitar a aquisição, permuta ou locação de bem ou serviço por preço superior ao de mercado.",
+                    explanation: "A diferença fundamental entre este ato e o correspondente no Art. 9º é a ausência de recebimento de vantagem pelo agente. Aqui, o dolo do gestor é o de causar o prejuízo ao erário para beneficiar um terceiro."
+                }
+            },
+            {
+                question: "29. O Secretário de Finanças, agindo com dolo, concedeu isenção de IPTU a uma empresa que não preenchia os requisitos legais, resultando em perda de arrecadação efetiva. Este ato é tipificado no Art. 10, VII, como:",
+                options: {
+                    A: "agir ilicitamente na arrecadação de tributo.",
+                    B: "realizar operação financeira sem observância das normas.",
+                    C: "conceder benefício administrativo ou fiscal sem a observância das formalidades legais ou regulamentares aplicáveis.",
+                    D: "frustrar a licitude de processo licitatório.",
+                    E: "doar bem público sem as devidas formalidades.",
+                    F: "permitir que terceiro se enriqueça ilicitamente."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "26",
+                    legalBasis: "Art. 10, VII, da Lei nº 8.429/92",
+                    articleText: "[...] conceder benefício administrativo ou fiscal sem a observância das formalidades legais ou regulamentares aplicáveis à espécie.",
+                    explanation: "A concessão de benefícios fiscais é um ato vinculado à lei. Quando um agente público, dolosamente, ignora os requisitos legais e concede o benefício, causando perda de receita (dano ao erário), ele pratica este ato de improbidade."
+                }
+            },
+            {
+                question: "30. João, presidente da comissão de licitação, dolosamente direcionou um certame, dispensando indevidamente o processo licitatório. A contratação resultou na aquisição de produtos com sobrepreço de R$ 200.000,00, acarretando perda patrimonial efetiva. A conduta de João é:",
+                options: {
+                    A: "ato de improbidade que atenta contra os princípios.",
+                    B: "ato de improbidade que causa lesão ao erário, por frustrar a licitude de processo licitatório ou dispensá-lo indevidamente, acarretando perda patrimonial efetiva.",
+                    C: "ato de improbidade que importa em enriquecimento ilícito.",
+                    D: "mera irregularidade, pois a dispensa de licitação é ato discricionário.",
+                    E: "crime previsto na Lei de Licitações, não configurando improbidade.",
+                    F: "ato de improbidade que causa lesão ao erário, por permitir a aquisição por preço superior."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "26",
+                    legalBasis: "Art. 10, VIII, da Lei nº 8.429/92",
+                    articleText: "[...] frustrar a licitude de processo licitatório ou de processo seletivo [...], ou dispensá-los indevidamente, acarretando perda patrimonial efetiva.",
+                    explanation: "A reforma de 2021 adicionou um elemento crucial a este tipo: a necessidade de acarretar 'perda patrimonial efetiva'. A conduta de João, que envolveu dispensa indevida e resultou em sobrepreço, preenche todos os requisitos."
+                }
+            },
+            // Bloco 2.2 (continuação)
+            {
+                question: "31. Um ordenador de despesas, dolosamente, autorizou a contratação de um show artístico sem qualquer previsão orçamentária, causando prejuízo aos cofres públicos. Essa conduta caracteriza:",
+                options: {
+                    A: "ordenar ou permitir a realização de despesas não autorizadas em lei ou regulamento.",
+                    B: "liberar verba pública sem a estrita observância das normas pertinentes.",
+                    C: "agir ilicitamente na conservação do patrimônio público.",
+                    D: "celebrar contrato sem observar as formalidades legais.",
+                    E: "frustrar a licitude de processo licitatório.",
+                    F: "permitir que terceiro se enriqueça ilicitamente."
+                },
+                correctAnswer: "A",
+                justification: {
+                    page: "28",
+                    legalBasis: "Art. 10, IX, da Lei nº 8.429/92",
+                    articleText: "[...] ordenar ou permitir a realização de despesas não autorizadas em lei ou regulamento.",
+                    explanation: "A legalidade orçamentária é um pilar da administração. Realizar uma despesa sem a correspondente autorização legal ou orçamentária, de forma dolosa, constitui um ato que causa direto prejuízo ao erário."
+                }
+            },
+            {
+                question: "32. Um agente fiscal de rendas, com dolo, deixou de lançar um tributo devido por uma grande empresa, causando perda de receita. A conduta do agente fiscal é um ato de improbidade que causa lesão ao erário, consistente em:",
+                options: {
+                    A: "conceder benefício fiscal sem observância das formalidades.",
+                    B: "agir ilicitamente na arrecadação de tributo ou de renda.",
+                    C: "permitir que terceiro se enriqueça ilicitamente.",
+                    D: "realizar operação financeira sem observância das normas.",
+                    E: "ordenar despesa não autorizada em lei.",
+                    F: "atentar contra os princípios da administração, especificamente a legalidade."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "28",
+                    legalBasis: "Art. 10, X, da Lei nº 8.429/92",
+                    articleText: "[...] agir ilicitamente na arrecadação de tributo ou de renda, bem como no que diz respeito à conservação do patrimônio público.",
+                    explanation: "A reforma de 2021 substituiu 'agir negligentemente' por 'agir ilicitamente', reforçando a necessidade de dolo. A conduta do fiscal, ao deixar de lançar o tributo de forma dolosa, é um ato ilícito na arrecadação que causa dano direto."
+                }
+            },
+            {
+                question: "33. Um servidor público federal, sem obter vantagem para si, mas com dolo, permitiu que um terceiro se enriquecesse ilicitamente ao utilizar informações privilegiadas do órgão. A conduta do servidor é:",
+                options: {
+                    A: "ato de improbidade que importa em enriquecimento ilícito.",
+                    B: "ato de improbidade que atenta contra os princípios.",
+                    C: "ato de improbidade que causa lesão ao erário, por permitir, facilitar ou concorrer para que terceiro se enriqueça ilicitamente.",
+                    D: "fato atípico para a LIA, pois o servidor não obteve vantagem.",
+                    E: "crime contra o sistema financeiro, afastando a aplicação da LIA.",
+                    F: "mera infração disciplinar, punível com suspensão."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "29",
+                    legalBasis: "Art. 10, XII, da Lei nº 8.429/92",
+                    articleText: "[...] permitir, facilitar ou concorrer para que terceiro se enriqueça ilicitamente.",
+                    explanation: "Este tipo abrange a conduta do agente público que, mesmo sem benefício próprio, atua como um instrumento para o enriquecimento ilícito de um terceiro, em detrimento do patrimônio público."
+                }
+            },
+            {
+                question: "34. O prefeito de um município celebrou um contrato de rateio para um consórcio público de saúde sem suficiente e prévia dotação orçamentária. O ato constitui improbidade que causa lesão ao erário, por:",
+                options: {
+                    A: "celebrar contrato de prestação de serviços por gestão associada sem observar as formalidades.",
+                    B: "ordenar a realização de despesas não autorizadas em lei.",
+                    C: "celebrar contrato de rateio de consórcio público sem suficiente e prévia dotação orçamentária, ou sem observar as formalidades.",
+                    D: "realizar operação financeira sem observância das normas legais.",
+                    E: "liberar verba pública para aplicação irregular.",
+                    F: "frustrar a licitude de processo seletivo para celebração de parcerias."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "30",
+                    legalBasis: "Art. 10, XV, da Lei nº 8.429/92",
+                    articleText: "[...] celebrar contrato de rateio de consórcio público sem suficiente e prévia dotação orçamentária, ou sem observar as formalidades previstas na lei.",
+                    explanation: "A lei tipifica de forma específica as irregularidades relacionadas a consórcios públicos. A celebração de um contrato de rateio sem lastro orçamentário é um ato de improbidade que causa lesão ao erário."
+                }
+            },
+            {
+                question: "35. Um gestor público, ao fiscalizar uma parceria com entidade privada, agiu dolosamente para a configuração de um ilícito na análise da prestação de contas, aprovando despesas irregulares. A conduta é tipificada como:",
+                options: {
+                    A: "descumprir as normas relativas à fiscalização e aprovação de contas de parcerias.",
+                    B: "agir para a configuração de ilícito na celebração, na fiscalização e na análise das prestações de contas de parcerias.",
+                    C: "liberar recursos de parcerias sem a estrita observância das normas.",
+                    D: "permitir que entidade privada utilize bens públicos transferidos mediante parceria.",
+                    E: "facilitar a incorporação de bens públicos ao patrimônio de entidade privada.",
+                    F: "celebrar parcerias sem a observância das formalidades legais."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "32",
+                    legalBasis: "Art. 10, XIX, da Lei nº 8.429/92",
+                    articleText: "[...] agir para a configuração de ilícito na celebração, na fiscalização e na análise das prestações de contas de parcerias firmadas pela administração pública com entidades privadas.",
+                    explanation: "Este inciso, alterado pela reforma para exigir uma ação 'para a configuração de ilícito', pune o gestor que dolosamente manipula ou frauda a fiscalização de parcerias, resultando em dano ao erário."
+                }
+            },
+            // Bloco 2.2 Final
+            {
+                question: "36. Um município concedeu um benefício tributário de ISSQN que resultou em alíquota efetiva de 1,5%, contrariando a alíquota mínima de 2% da LC nº 116/03. A conduta dolosa do prefeito configura:",
+                options: {
+                    A: "ato de improbidade que atenta contra os princípios.",
+                    B: "mera renúncia de receita, sem caracterizar improbidade.",
+                    C: "ato de improbidade que causa lesão ao erário, por conceder, aplicar ou manter benefício contrário ao que dispõe a LC nº 116/03.",
+                    D: "crime de responsabilidade fiscal.",
+                    E: "ato de improbidade que importa em enriquecimento ilícito do prefeito.",
+                    F: "fato atípico, pois a fixação de alíquotas é de competência municipal."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "34",
+                    legalBasis: "Art. 10, XXII, da Lei nº 8.429/92",
+                    articleText: "[...] conceder, aplicar ou manter benefício financeiro ou tributário contrário ao que dispõem o caput e o § 1º do art. 8º-A da Lei Complementar nº 116, de 31 de julho de 2003.",
+                    explanation: "Este inciso foi inserido para coibir a 'guerra fiscal' de ISSQN. A concessão de benefício que resulte em alíquota inferior ao piso legal é um ato de improbidade que causa lesão ao erário (renúncia de receita)."
+                }
+            },
+            {
+                question: "37. Um servidor dispensou indevidamente uma licitação, mas o preço contratado estava de acordo com o mercado e o serviço foi prestado, não havendo perda patrimonial efetiva. Conforme o Art. 10, § 1º, nos casos de inobservância de formalidades sem perda patrimonial efetiva:",
+                options: {
+                    A: "ocorrerá a imposição de ressarcimento de forma presumida.",
+                    B: "o agente responderá por lesão ao erário, mas com pena atenuada.",
+                    C: "não ocorrerá imposição de ressarcimento, vedado o enriquecimento sem causa das entidades públicas.",
+                    D: "o ato será automaticamente enquadrado como atentado aos princípios.",
+                    E: "o agente será condenado a multa, mas isento do ressarcimento.",
+                    F: "o processo será extinto."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "34",
+                    legalBasis: "Art. 10, § 1º, da Lei nº 8.429/92",
+                    articleText: "Nos casos de que trata este artigo, a inobservância de formalidades legais ou regulamentares não implicará a imposição de ressarcimento, vedado o enriquecimento sem causa das entidades referidas no art. 1º desta Lei.",
+                    explanation: "A lei veda a condenação a ressarcimento por dano presumido. Se não houve perda patrimonial efetiva e comprovada, não há o que ressarcir, mesmo que tenha havido uma irregularidade formal."
+                }
+            },
+            {
+                question: "38. Um gerente de investimentos de um banco público realizou uma aplicação de risco que resultou em perda patrimonial. A decisão foi baseada em análises de mercado da época. Não foi comprovado ato doloso. A mera perda patrimonial decorrente da atividade econômica:",
+                options: {
+                    A: "sempre acarretará improbidade.",
+                    B: "não acarretará improbidade administrativa, salvo se comprovado ato doloso praticado com essa finalidade.",
+                    C: "acarretará improbidade na modalidade culposa.",
+                    D: "acarretará improbidade apenas se o gerente não possuir certificação.",
+                    E: "será considerada ato que atenta contra os princípios.",
+                    F: "não acarretá improbidade, mas o gerente deverá ressarcir o prejuízo."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "34",
+                    legalBasis: "Art. 10, § 2º, da Lei nº 8.429/92",
+                    articleText: "A mera perda patrimonial decorrente da atividade econômica não acarretará improbidade administrativa, salvo se comprovado ato doloso praticado com essa finalidade.",
+                    explanation: "Este dispositivo protege o gestor que atua na atividade-fim de entidades econômicas (bancos públicos, estatais). O risco é inerente ao negócio. A improbidade só se configura se a perda foi resultado de uma ação dolosa para causar o prejuízo."
+                }
+            },
+            // Bloco 2.3
+            {
+                question: "39. Após a reforma de 2021, o rol de condutas previsto no Art. 11 (atentado aos princípios) passou a ser:",
+                options: {
+                    A: "exemplificativo, permitindo ao juiz enquadrar outras condutas.",
+                    B: "taxativo, restringindo os atos de improbidade que atentam contra os princípios àqueles expressamente constantes em seus incisos.",
+                    C: "exemplificativo, mas apenas para os deveres de honestidade e imparcialidade.",
+                    D: "taxativo, mas com a possibilidade de aplicação de analogia.",
+                    E: "declaratório, servindo apenas como guia para o juiz.",
+                    F: "aberto, podendo ser complementado por regulamentos."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "35",
+                    legalBasis: "Art. 11, caput, da Lei nº 8.429/92",
+                    articleText: "Constitui ato de improbidade administrativa que atenta contra os princípios da administração pública a ação ou omissão dolosa que viole os deveres de honestidade, de imparcialidade e de legalidade, caracterizada por uma das seguintes condutas:",
+                    explanation: "A expressão 'caracterizada por uma das seguintes condutas' indica que o rol dos incisos do Art. 11 passou a ser taxativo (numerus clausus). Isso significa que apenas as ações ou omissões expressamente listadas podem configurar este tipo de improbidade."
+                }
+            },
+            {
+                question: "40. Um servidor da Receita Federal, dolosamente, revelou informações fiscais sigilosas de uma empresa a um concorrente, propiciando a este um beneficiamento. A conduta se enquadra no Art. 11 como:",
+                options: {
+                    A: "negar publicidade aos atos oficiais.",
+                    B: "revelar fato ou circunstância de que tem ciência em razão das atribuições e que deva permanecer em segredo, propiciando beneficiamento por informação privilegiada ou colocando em risco a segurança da sociedade e do Estado.",
+                    C: "frustrar o caráter concorrencial de procedimento licitatório.",
+                    D: "deixar de prestar contas quando esteja obrigado a fazê-lo.",
+                    E: "revelar teor de medida política ou econômica.",
+                    F: "nomear parente para cargo em comissão."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "36",
+                    legalBasis: "Art. 11, III, da Lei nº 8.429/92",
+                    articleText: "[...] revelar fato ou circunstância de que tem ciência em razão das atribuições e que deva permanecer em segredo, propiciando beneficiamento por informação privilegiada ou colocando em risco a segurança da sociedade e do Estado.",
+                    explanation: "Este inciso pune a quebra do sigilo funcional quando ela gera um benefício indevido para alguém ou põe em risco interesses maiores (segurança). A conduta do servidor se amolda perfeitamente ao tipo."
+                }
+            },
+            {
+                question: "41. Um Secretário Municipal, de forma dolosa, negou publicidade a um contrato administrativo não sigiloso. Tal conduta configura ato de improbidade que atenta contra os princípios, exceto se a negativa de publicidade se der em razão de:",
+                options: {
+                    A: "sua imprescindibilidade para a segurança da sociedade e do Estado ou de outras hipóteses instituídas em lei.",
+                    B: "solicitação verbal do prefeito para manter o ato em sigilo.",
+                    C: "o contrato envolver valores considerados baixos pela administração.",
+                    D: "o solicitante da informação ser um jornalista investigativo.",
+                    E: "o ato ainda não ter sido publicado no Diário Oficial.",
+                    F: "o contrato ter sido celebrado há mais de cinco anos."
+                },
+                correctAnswer: "A",
+                justification: {
+                    page: "37",
+                    legalBasis: "Art. 11, IV, da Lei nº 8.429/92",
+                    articleText: "[...] negar publicidade aos atos oficiais, exceto em razão de sua imprescindibilidade para a segurança da sociedade e do Estado ou de outras hipóteses instituídas em lei, a serem justificadas no caso concreto.",
+                    explanation: "A regra é a publicidade. A própria lei de improbidade traz as exceções constitucionais e legais ao princípio da publicidade, que são a segurança da sociedade/Estado e outras hipóteses legais (como sigilo fiscal, bancário etc.)."
+                }
+            },
+            {
+                question: "42. O presidente de uma comissão de concurso público, com dolo de beneficiar um candidato, inseriu no edital requisitos de pontuação de títulos que apenas o referido candidato possuía, frustrando a concorrência. Este ato é tipificado como:",
+                options: {
+                    A: "frustrar, em ofensa à imparcialidade, o caráter concorrencial de concurso público, de chamamento ou de procedimento licitatório, com vistas à obtenção de benefício próprio, direto ou indireto, ou de terceiros.",
+                    B: "ordenar despesa não autorizada para a realização do concurso.",
+                    C: "nomear parente para a banca examinadora do concurso.",
+                    D: "revelar o conteúdo das provas do concurso antes da aplicação.",
+                    E: "deixar de prestar contas sobre os custos de realização do concurso.",
+                    F: "praticar ato de publicidade para promover o sucesso do concurso."
+                },
+                correctAnswer: "A",
+                justification: {
+                    page: "38",
+                    legalBasis: "Art. 11, V, da Lei nº 8.429/92",
+                    articleText: "[...] frustrar, em ofensa à imparcialidade, o caráter concorrencial de concurso público, de chamamento ou de procedimento licitatório, com vistas à obtenção de benefício próprio, direto ou indireto, ou de terceiros.",
+                    explanation: "A conduta viola o princípio da isonomia e da impessoalidade nos certames públicos. A reforma de 2021 adicionou a necessidade de comprovar o dolo específico de obter um benefício, o que está presente no caso."
+                }
+            },
+            {
+                question: "43. Regina, gestora de um convênio, dolosamente deixou de prestar contas no prazo, com o objetivo de ocultar irregularidades. A conduta configura ato de improbidade que atenta contra os princípios, desde que:",
+                options: {
+                    A: "o valor do convênio seja superior a 100 salários-mínimos.",
+                    B: "a omissão cause prejuízo financeiro efetivo ao erário.",
+                    C: "ela disponha das condições para prestar as contas e o faça com vistas a ocultar irregularidades.",
+                    D: "a prestação de contas seja solicitada formalmente pelo Tribunal de Contas.",
+                    E: "ela tenha recebido vantagem econômica para não prestar as contas.",
+                    F: "a omissão perdure por mais de 90 dias."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "38",
+                    legalBasis: "Art. 11, VI, da Lei nº 8.429/92",
+                    articleText: "[...] deixar de prestar contas quando esteja obrigado a fazê-lo, desde que disponha das condições para isso, com vistas a ocultar irregularidades.",
+                    explanation: "A lei não pune o mero atraso na prestação de contas. Para configurar a improbidade, são necessários dois requisitos cumulativos: (1) que o agente tivesse condições de prestar as contas e (2) que a omissão tenha sido dolosa, com o fim específico de ocultar irregularidades."
+                }
+            },
+            {
+                question: "44. Um diretor do Banco Central, antes da divulgação oficial, revelou a investidores o teor de uma decisão sobre a taxa de juros. A conduta é um ato de improbidade que atenta contra os princípios, por:",
+                options: {
+                    A: "revelar fato sigiloso que coloque em risco a segurança do Estado.",
+                    B: "revelar ou permitir que chegue ao conhecimento de terceiro, antes da respectiva divulgação oficial, teor de medida política ou econômica capaz de afetar o preço de mercadoria, bem ou serviço.",
+                    C: "agir ilicitamente na gestão de recursos públicos.",
+                    D: "realizar operação financeira sem observância das normas.",
+                    E: "obter para si vantagem patrimonial indevida em razão do cargo.",
+                    F: "frustrar o caráter concorrencial do mercado financeiro."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "39",
+                    legalBasis: "Art. 11, VII, da Lei nº 8.429/92",
+                    articleText: "[...] revelar ou permitir que chegue ao conhecimento de terceiro, antes da respectiva divulgação oficial, teor de medida política ou econômica capaz de afetar o preço de mercadoria, bem ou serviço.",
+                    explanation: "Este tipo visa proteger a isonomia e a estabilidade do mercado, punindo o vazamento de informações econômicas sensíveis antes de sua divulgação oficial."
+                }
+            },
+            {
+                question: "45. Um fiscal de contratos, dolosamente, deixou de cumprir as normas relativas à fiscalização de uma parceria, permitindo que a entidade não executasse o objeto conforme o plano de trabalho. Tal conduta é tipificada como:",
+                options: {
+                    A: "agir para a configuração de ilícito na fiscalização de parcerias, causando dano ao erário.",
+                    B: "descumprir as normas relativas à celebração, fiscalização e aprovação de contas de parcerias firmadas pela administração pública com entidades privadas.",
+                    C: "permitir que entidade privada utilize bens públicos sem as formalidades legais.",
+                    D: "liberar recursos de parcerias sem a estrita observância das normas.",
+                    E: "deixar de prestar contas relativas à parceria.",
+                    F: "receber vantagem econômica para ser omisso na fiscalização."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "39",
+                    legalBasis: "Art. 11, VIII, da Lei nº 8.429/92",
+                    articleText: "[...] descumprir as normas relativas à celebração, fiscalização e aprovação de contas de parcerias firmadas pela administração pública com entidades privadas.",
+                    explanation: "Este inciso pune a omissão dolosa do agente público em seus deveres de fiscalização do terceiro setor, violando a legalidade e a moralidade, independentemente da ocorrência de dano ao erário."
+                }
+            },
+            {
+                question: "46. O Governador do Estado X nomeou seu irmão para o cargo de Secretário de Estado da Cultura. De acordo com o Art. 11, XI e § 5º, a nomeação de parentes para cargos:",
+                options: {
+                    A: "políticos, como o de Secretário de Estado, configura automaticamente ato de improbidade.",
+                    B: "em comissão é sempre vedada.",
+                    C: "de natureza política, por si só, não configura improbidade, sendo necessária a aferição de dolo com finalidade ilícita por parte do agente.",
+                    D: "é permitida apenas para parentes de até segundo grau.",
+                    E: "só configura improbidade se o nomeado não tiver qualificação técnica.",
+                    F: "de natureza política é permitida, mas não para parentes em linha reta."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "40",
+                    legalBasis: "Art. 11, § 5º, da Lei nº 8.429/92",
+                    articleText: "Não se configurará improbidade a mera nomeação ou indicação política por parte dos detentores de mandatos eletivos, sendo necessária a aferição de dolo com finalidade ilícita por parte do agente.",
+                    explanation: "A lei, em consonância com a jurisprudência do STF, estabelece que a nomeação para cargos políticos (como Ministros e Secretários) não é, por si só, um ato de improbidade. É preciso comprovar o dolo específico do agente em violar os princípios, por exemplo, nomeando alguém sem qualquer qualificação para o cargo (troca de favores)."
+                }
+            },
+            {
+                question: "47. Um prefeito veiculou uma campanha publicitária sobre obras da gestão, contendo o slogan 'A cidade avança com [Nome do Prefeito]' e exibindo sua imagem e nome. Essa conduta caracteriza:",
+                options: {
+                    A: "ato de improbidade que causa lesão ao erário.",
+                    B: "ato de improbidade que atenta contra os princípios, por praticar ato de publicidade que promova enaltecimento do agente público e personalização de atos.",
+                    C: "mera propaganda eleitoral antecipada.",
+                    D: "fato atípico para a LIA.",
+                    E: "ato de improbidade que importa em enriquecimento ilícito.",
+                    F: "crime de responsabilidade."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "41",
+                    legalBasis: "Art. 11, XII, da Lei nº 8.429/92",
+                    articleText: "[...] praticar, no âmbito da administração pública e com recursos do erário, ato de publicidade que contrarie o disposto no § 1º do art. 37 da Constituição Federal, de forma a promover inequivocamente o enaltecimento do agente público e a personalização de atos, de programas, de obras, de serviços ou de campanhas dos órgãos públicos.",
+                    explanation: "Este inciso pune a violação do princípio da impessoalidade na publicidade oficial. A conduta do prefeito, ao usar seu nome e imagem para promoção pessoal, enquadra-se perfeitamente no tipo."
+                }
+            },
+            {
+                question: "48. Para que uma conduta seja enquadrada como ato de improbidade que atenta contra os princípios (Art. 11), a lei exige um requisito finalístico essencial. Somente haverá improbidade quando for comprovado na conduta o fim de:",
+                options: {
+                    A: "causar prejuízo ao erário.",
+                    B: "violar a legalidade de forma objetiva.",
+                    C: "obter proveito ou benefício indevido para si ou para outra pessoa ou entidade.",
+                    D: "descumprir uma ordem judicial.",
+                    E: "agir com culpa grave ou erro grosseiro.",
+                    F: "obter reconhecimento ou promoção na carreira."
+                },
+                correctAnswer: "C",
+                justification: {
+                    page: "42",
+                    legalBasis: "Art. 11, § 1º, da Lei nº 8.429/92",
+                    articleText: "Somente haverá improbidade administrativa, na aplicação deste artigo, quando for comprovado na conduta funcional do agente público o fim de obter proveito ou benefício indevido para si ou para outra pessoa ou entidade.",
+                    explanation: "A reforma de 2021 adicionou este dolo específico para os atos do Art. 11. Não basta violar um princípio; é preciso provar que o agente agiu com a finalidade de obter uma vantagem indevida."
+                }
+            },
+            {
+                question: "49. Um servidor praticou uma das condutas do Art. 11, mas a lesividade de sua conduta foi mínima. De acordo com o Art. 11, § 4º, os atos de improbidade de que trata este artigo:",
+                options: {
+                    A: "independem de lesividade.",
+                    B: "exigem lesividade relevante ao bem jurídico tutelado para serem passíveis de sancionamento.",
+                    C: "só são puníveis se houver dano ao erário.",
+                    D: "exigem lesividade relevante, mas apenas se o agente for reincidente.",
+                    E: "são sempre considerados de lesividade relevante.",
+                    F: "só são puníveis se houver enriquecimento ilícito."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "43",
+                    legalBasis: "Art. 11, § 4º, da Lei nº 8.429/92",
+                    articleText: "Os atos de improbidade de que trata este artigo exigem lesividade relevante ao bem jurídico tutelado para serem passíveis de sancionamento e independem do reconhecimento da produção de danos ao erário e de enriquecimento ilícito dos agentes públicos.",
+                    explanation: "Este parágrafo consagra o princípio da insignificância para os atos do Art. 11. A violação a um princípio deve ser relevante, significativa, para justificar a aplicação das severas sanções da LIA."
+                }
+            },
+            {
+                question: "50. O Prefeito do Município Y nomeou o marido de sua sobrinha (parente por afinidade em terceiro grau) para um cargo de confiança. Conforme o Art. 11, XI, a vedação ao nepotismo se estende à nomeação de cônjuge, companheiro ou parente em linha reta, colateral ou por afinidade, até qual grau?",
+                options: {
+                    A: "Até o segundo grau, apenas.",
+                    B: "Até o terceiro grau, inclusive.",
+                    C: "Até o quarto grau.",
+                    D: "Apenas para parentes em linha reta.",
+                    E: "Apenas para parentes consanguíneos.",
+                    F: "Até o segundo grau para consanguíneos e primeiro para afins."
+                },
+                correctAnswer: "B",
+                justification: {
+                    page: "40",
+                    legalBasis: "Art. 11, XI, da Lei nº 8.429/92",
+                    articleText: "[...] nomear cônjuge, companheiro ou parente em linha reta, colateral ou por afinidade, até o terceiro grau, inclusive, da autoridade nomeante ou de servidor da mesma pessoa jurídica investido em cargo de direção, chefia ou assessoramento [...]",
+                    explanation: "A lei é explícita ao definir o alcance da vedação ao nepotismo, abrangendo parentes consanguíneos e por afinidade até o terceiro grau. O marido da sobrinha é parente por afinidade de terceiro grau do prefeito (sobrinha é 3º grau colateral, seu cônjuge também se torna parente por afinidade nesse grau), enquadrando-se na vedação."
+                }
+            }
+        ];
+
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const justificationAreaEl = document.getElementById('justification-area');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        const currentQuestionEl = document.getElementById('current-question');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const progressBarEl = document.getElementById('progress-bar');
+        
+        const finalScoreAreaEl = document.getElementById('final-score-area');
+        const quizContainerEl = document.getElementById('quiz-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const totalFinalEl = document.getElementById('total-final');
+        
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            totalQuestionsEl.textContent = quizData.length;
+            finalScoreAreaEl.classList.add('hidden');
+            quizContainerEl.querySelector('#quiz-header').classList.remove('hidden');
+            quizContainerEl.querySelector('#question-area').classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            justificationAreaEl.classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            justificationAreaEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            optionsContainerEl.innerHTML = '';
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.textContent = currentQuestion.question;
+            currentQuestionEl.textContent = currentQuestionIndex + 1;
+            progressBarEl.style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+
+            for (const key in currentQuestion.options) {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${key})</span> ${currentQuestion.options[key]}`;
+                button.dataset.option = key;
+                button.className = 'option-btn bg-white border-2 border-slate-300 text-slate-700 text-left p-4 rounded-lg hover:bg-slate-50 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2';
+                button.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(button);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.currentTarget;
+            const selectedOption = selectedButton.dataset.option;
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.correctAnswer;
+            
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct');
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+
+            Array.from(optionsContainerEl.children).forEach(btn => {
+                if (btn.dataset.option === currentQuestion.correctAnswer) {
+                    btn.classList.add('correct');
+                }
+                btn.disabled = true;
+            });
+            
+            showJustification();
+            nextBtn.classList.remove('hidden');
+        }
+        
+        function showJustification() {
+            const justification = quizData[currentQuestionIndex].justification;
+            document.getElementById('just-page').textContent = justification.page;
+            document.getElementById('just-legal-basis').textContent = justification.legalBasis;
+            document.getElementById('just-article-text').textContent = justification.articleText;
+            document.getElementById('just-explanation').textContent = justification.explanation;
+            justificationAreaEl.classList.remove('hidden');
+        }
+
+        function showNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showFinalScore();
+            }
+        }
+        
+        function showFinalScore() {
+            quizContainerEl.querySelector('#quiz-header').classList.add('hidden');
+            quizContainerEl.querySelector('#question-area').classList.add('hidden');
+            justificationAreaEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            finalScoreEl.textContent = score;
+            totalFinalEl.textContent = quizData.length;
+            finalScoreAreaEl.classList.remove('hidden');
+        }
+
+        nextBtn.addEventListener('click', showNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+        startQuiz();
+    </script>
+</body>
+</html>
